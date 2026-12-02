@@ -24,7 +24,7 @@ var VIBES = {
     name: 'Street food POV',
     hooks: [
       'POV: you found {idea} and it costs almost nothing',
-      'This {idea} spot is doing numbers for a reason',
+      '{idea} is doing numbers for a reason',
       'Do not walk past {idea} without trying this',
       'Rating {idea} like it owes me money'
     ],
@@ -46,7 +46,7 @@ var VIBES = {
     name: 'Cafe aesthetic',
     hooks: [
       'The calmest {idea} in the city',
-      'Saving this {idea} spot for a slow morning',
+      'Saving {idea} for a slow morning',
       'Your sign to try {idea} this week',
       'Cafe hopping? Start with {idea}'
     ],
