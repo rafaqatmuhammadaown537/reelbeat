@@ -270,6 +270,29 @@ function fallbackCopy(text) {
   document.body.removeChild(ta);
 }
 
+/* Combined caption + hashtags copy with a brief inline "Copied" flash on the
+   button itself (~1s). Works on mobile Safari and Chrome: prefers the async
+   Clipboard API (HTTPS + user gesture), falls back to a hidden textarea +
+   execCommand when clipboard.writeText is absent or rejected (older Safari,
+   non-secure contexts, standalone PWAs). The flash is local to the button so
+   it never fights the global toast used by copyText(). */
+function copyCombo(text, btn) {
+  var flash = function () {
+    var original = btn.textContent;
+    btn.textContent = 'Copied';
+    btn.classList.add('copied');
+    btn.disabled = true;
+    setTimeout(function () {
+      btn.textContent = original;
+      btn.classList.remove('copied');
+      btn.disabled = false;
+    }, 1000);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(flash, function () { fallbackCopy(text); flash(); });
+  } else { fallbackCopy(text); flash(); }
+}
+
 function renderPlan(plan) {
   var box = $('#plan-result');
   box.textContent = '';
@@ -352,6 +375,28 @@ function renderPlan(plan) {
   tagLine.appendChild(tagBtn);
   tagCard.appendChild(tagLine);
   box.appendChild(tagCard);
+
+  // combined caption + hashtags preview with one Copy button beside it.
+  // Plain text only: all captions joined by a blank line, then a blank line,
+  // then the hashtags on one line. One tap copies the whole thing and flashes
+  // a short "Copied" on the button for ~1s.
+  var comboCaptions = (plan.captions && plan.captions.length) ? plan.captions.slice() : [];
+  var comboTags = (plan.hashtags && plan.hashtags.length) ? plan.hashtags.slice() : [];
+  var comboText = comboCaptions.join('\n\n') + (comboCaptions.length && comboTags.length ? '\n\n' : '') + comboTags.join(' ');
+  var comboCard = el('div', 'card combo-card');
+  comboCard.appendChild(el('h3', null, 'Caption + hashtags'));
+  var comboLine = el('div', 'copyline combo-line');
+  var comboPreview = el('div', 'combo-preview');
+  comboCaptions.forEach(function (c) { comboPreview.appendChild(el('p', 'combo-cap', c)); });
+  if (comboTags.length) comboPreview.appendChild(el('p', 'combo-tags', comboTags.join(' ')));
+  comboLine.appendChild(comboPreview);
+  var comboBtn = el('button', 'mini', 'Copy');
+  comboBtn.type = 'button';
+  comboBtn.setAttribute('aria-label', 'Copy caption and hashtags together');
+  comboBtn.addEventListener('click', function () { copyCombo(comboText, comboBtn); });
+  comboLine.appendChild(comboBtn);
+  comboCard.appendChild(comboLine);
+  box.appendChild(comboCard);
 
   // actions
   var act = el('div', 'result-actions');
