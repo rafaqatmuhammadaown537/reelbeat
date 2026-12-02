@@ -19,6 +19,3 @@ Short-form creators waste most of their time deciding what to shoot, not shootin
 
 ## Tech
 Vanilla HTML, CSS and JavaScript. No frameworks, no build step, no tracking, no backend. Plans and settings live in localStorage on the user's device.
-
-## Built with
-An AI-assisted workflow: planned and reviewed with a small multi-model AI team (cloud and local models critiquing each other's output), then assembled and tested end to end in the browser. Free-tier tools only.
